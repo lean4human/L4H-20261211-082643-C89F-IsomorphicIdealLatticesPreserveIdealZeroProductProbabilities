@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "An inclusion order isomorphism takes the least ideal to the least and the greatest to the greatest, also in the singleton lattice.",
+      "clause": "rings-and-lattice",
+      "conclusion": "This premise leads to the equality test for the two rings at every common tuple length of at least two.",
+      "definitions": "Mathlib ideals are ordered by containment, the lattice order described on page two. An order isomorphism between lattices determines their meet and join structure.",
+      "dependencies": "The target uses the native Ideal inclusion order and the native OrderIso structure under the standard Mathlib import.",
+      "hypotheses": "Each ring is finite, unital and commutative. The single relation between the rings in the premise is an isomorphism of their ideal inclusion orders.",
+      "nonvacuity": "Every finite commutative ring has the reflexive isomorphism of its ideal order, so instances of the structural premise exist.",
+      "quantifiers": "Both ring types are universally quantified with separate commutative ring and finiteness instances. The premise asks for an order isomorphism to exist.",
+      "scope_and_credit": "Chakraborty and Patra state the ideal lattice question in Problem Four. Their earlier Theorem Two dot Two assumes an isomorphism of the rings.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The function space includes repeated ideals, the zero ideal and the unit ideal. A zero ideal factor makes the product the zero ideal.",
+      "clause": "ordered-sampling-and-zero-product",
+      "conclusion": "The cardinality of the subtype supplies the numerator on the chosen ring. The symmetric right side uses the identical test on the other ring.",
+      "definitions": "The finite function space represents ordered tuples, and the subtype keeps exactly those functions whose product of ideals over all positions is the bottom ideal.",
+      "dependencies": "Fin supplies the positions, Finset product supplies their ideal product, and the bottom element of the ideal lattice is the zero ideal.",
+      "hypotheses": "The source uses independent uniform choices from the entire ideal set, so each ordered tuple is counted once with the same weight.",
+      "nonvacuity": "Because the common tuple length is at least two, the all-zero ideal tuple belongs to the counted subtype.",
+      "quantifiers": "The count ranges over all functions on the finite set of positions. At each position any ideal of the current ring may be selected.",
+      "scope_and_credit": "Definition Two dot One and the ordered-tuple explanation on the following page supply this probability model for the authors’ Problem Four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each ideal count is positive. If the ring has a sole ideal, there is exactly one ordered tuple and its product is the zero ideal at the allowed lengths.",
+      "clause": "probability-normalization",
+      "conclusion": "The left quotient is the probability for the first ring and the right quotient is the probability for the second ring, both as in the numbered definition.",
+      "definitions": "The number of ordered samples with replacement is the number of ideals raised to the tuple length. The quotient of counts is represented exactly in the rationals.",
+      "dependencies": "The cardinality operator counts finite sets represented as types and subtypes. Rational casts before division preserve the exact fraction.",
+      "hypotheses": "A finite ring has finitely many ideals because ideals are subsets of its finite underlying set. Uniform independent sampling gives the stated normalization.",
+      "nonvacuity": "The zero ideal supplies at least one sample value in each ring, making the total sample size positive for every permitted length.",
+      "quantifiers": "Both ratios use the same length. The numerator and the cardinality of the sampling set are computed in the ring belonging to that side.",
+      "scope_and_credit": "The authors’ Definition Two dot One is the source for both the numerator test and the cardinality power in the denominator.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The lower endpoint two is included. The separately assigned values for zero and one fall outside the scope of the registered equality.",
+      "clause": "all-lengths-and-equality",
+      "conclusion": "Equality is the consequence of an isomorphism of ideal orders in the registered affirmative proposition. A witness of its negation would answer the source question negatively.",
+      "definitions": "Using natural lengths at least two is equivalent to using integers in the paper’s range. The equality compares the two values at the same length.",
+      "dependencies": "The conclusion uses equality of rational values built from the same native definitions on the two rings.",
+      "hypotheses": "The arity bound appears as an implication after the order-isomorphism premise, in agreement with the scope of the definition used by the question.",
+      "nonvacuity": "Length two is available and both denominators are positive. The equality for identical rings is a basic instance within the scope of the statement.",
+      "quantifiers": "For every pair of finite commutative rings with the prescribed isomorphism, the comparison ranges over every common natural length at least two.",
+      "scope_and_credit": "The original authors ask the implication in Problem Four. Conjecture Four dot Eleven starts from probability equality within finite principal ideal rings.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ba741295da1d7242ed43d4b247878845434414f09913bb8cafba733e6cedc3fb",
+  "repository": "lean4human/L4H-20261211-082643-C89F-IsomorphicIdealLatticesPreserveIdealZeroProductProbabilities",
+  "reviewer_operation": "site-review-T7Rl1tJVwuwBObAm-LwypQUlJEw4KMhUNiK8RhT4Odo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The fixed preprint by Sukrit Chakraborty and Sourav Kanti Patra asks directly on page thirty-two whether isomorphic ideal lattices imply equal ideal zero-product probabilities. Page two defines the ideal lattice by containment. Pages three and four specify the length range, ordered sampling of all ideals and the zero-product fraction. The manuscript and Lean target account for both arbitrary rings, the order-isomorphism premise, the common length and both ratios. The affirmative implication formalizes the yes-or-no question. The adjacent call for explicit formulas has a different output, and the field criterion in Conjecture Four dot Two concerns a different implication.",
+  "source_digest": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308",
+  "target_id": "proposition"
+}

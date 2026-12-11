@@ -24,6 +24,30 @@
           "value": "本题考察理想之间的包含关系是否足以决定均匀抽取的理想乘积为零的概率。"
         }
       },
+      "review": {
+        "boundary_cases": "Zero ideals, unit ideals and repeated choices are included. The length zero and length one conventions fall outside the requested range. In a one-element ring the sole ideal is both zero and the unit ideal.",
+        "correspondence": {
+          "conclusion": "The registered affirmative claim equates the exact ideal zero-product probabilities of the two rings for every such length.",
+          "correspondence": "Ideals are ordered by inclusion. Functions on the finite index type record ordered tuples, the indexed ideal product tests for the bottom ideal, and the rational quotient compares the two counts.",
+          "definitions": "The introduction uses the containment lattice of all ideals. Definition Two dot One and the following page define the probability as the fraction of ordered tuples with zero ideal product.",
+          "hypotheses": "Both rings are finite and commutative with identity. An order isomorphism between their ideals is required, and the common tuple length is at least two.",
+          "reviewer": "site-review-T7Rl1tJVwuwBObAm-LwypQUlJEw4KMhUNiK8RhT4Odo",
+          "scope": "Problem Four separately requests explicit formulas for broader classes. This review concerns its independently posed ideal lattice question. Theorem Two dot Two covers invariance under a ring isomorphism.",
+          "source_statement": "The ideal lattice subquestion in Section Ten, Problem Four on page thirty-two asks whether isomorphic ideal lattices imply equal ideal zero-product probabilities."
+        },
+        "dependencies": "The Mathlib import supplies commutative rings, ideal order and multiplication, finite index types, cardinalities and rational arithmetic used in the target.",
+        "domains": "The two rings and their ideal lattices are finite, and each tuple entry is any ideal of its own ring. An integer of size at least two has a unique corresponding natural number.",
+        "evidence": {
+          "audit_sha256": "fff7dc4fbae9201eb54d8d18b3cee4c48bdd2dcebf24bf7b390e2be3db40baa6",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ba741295da1d7242ed43d4b247878845434414f09913bb8cafba733e6cedc3fb"
+        },
+        "nonvacuity": "The ideal set contains the zero ideal. Its positive cardinality gives a positive sampling denominator. The reflexive ideal order isomorphism supplies instances of the premise.",
+        "preparer": "site-publication-bfd52bf099ea2b3314a63ced1bf38e28256f0fa5",
+        "reviewer": "site-review-T7Rl1tJVwuwBObAm-LwypQUlJEw4KMhUNiK8RhT4Odo",
+        "source_sha256": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308",
+        "target_digest": "6f614816c9189cba14ccc49ac34c58047f4d0b7d20427d8a907fe0e91ea70560"
+      },
       "source": {
         "authors": [
           "Sukrit Chakraborty",
@@ -35,7 +59,7 @@
         "revision": "bfd52bf099ea2b3314a63ced1bf38e28256f0fa5",
         "sha256": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "6f614816c9189cba14ccc49ac34c58047f4d0b7d20427d8a907fe0e91ea70560"
     }
   }

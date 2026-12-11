@@ -1,0 +1,94 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(R\\) and \\(S\\) be finite commutative rings with identity whose lattices of ideals under inclusion are isomorphic.",
+      "id": "rings-and-lattice",
+      "lean_fragment": "  ∀ (R S : Type) [CommRing R] [CommRing S] [Finite R] [Finite S],\n    Nonempty (OrderIso (Ideal R) (Ideal S)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The tuples are ordered and ideals may occur more than once. The sampling set contains both the zero ideal and the unit ideal. Products are products of ideals.",
+      "id": "ordered-sampling-and-zero-product",
+      "lean_fragment": "(Nat.card {I : Fin k → Ideal R // Finset.prod Finset.univ I = ⊥} : ℚ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\[\\zeta_k(T)=\\frac{\\bigl|\\{(I_1,\\ldots,I_k)\\in\\mathcal{I}(T)^k : I_1\\cdots I_k=(0)\\}\\bigr|}{|\\mathcal{I}(T)|^k}.\\]",
+      "id": "probability-normalization",
+      "lean_fragment": "(Nat.card {I : Fin k → Ideal R // Finset.prod Finset.univ I = ⊥} : ℚ) /\n            (Nat.card (Ideal R) : ℚ) ^ k =\n          (Nat.card {J : Fin k → Ideal S // Finset.prod Finset.univ J = ⊥} : ℚ) /\n            (Nat.card (Ideal S) : ℚ) ^ k",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Must \\(\\zeta_k(R)=\\zeta_k(S)\\) hold for every integer \\(k\\ge 2\\)?",
+      "id": "all-lengths-and-equality",
+      "lean_fragment": "∀ (k : ℕ), 2 ≤ k →\n        (Nat.card {I : Fin k → Ideal R // Finset.prod Finset.univ I = ⊥} : ℚ) /\n            (Nat.card (Ideal R) : ℚ) ^ k =\n          (Nat.card {J : Fin k → Ideal S // Finset.prod Finset.univ J = ⊥} : ℚ) /\n            (Nat.card (Ideal S) : ℚ) ^ k",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-bfd52bf099ea2b3314a63ced1bf38e28256f0fa5",
+  "reading": {
+    "en": {
+      "contribution": "The target states the affirmative answer as a universal implication for finite commutative rings with identity. It compares the same tuple length in both rings and expresses the probabilities as exact ratios of counts.",
+      "credit": "Sukrit Chakraborty and Sourav Kanti Patra introduced the probability and posed the ideal lattice question in their preprint. Their invariance theorem for ring isomorphisms and their formulas for finite chain rings give context for the question.",
+      "motivation": "The inclusion lattice records which ideals contain which. The ideal zero-product probability counts ordered choices of ideals whose product is zero. The question asks whether the order alone determines this probability.",
+      "statement": "Let \\(R\\) and \\(S\\) be finite commutative rings with identity whose lattices of ideals under inclusion are isomorphic. For \\(T=R\\) or \\(T=S\\), let \\(\\mathcal{I}(T)\\) be the set of all ideals of \\(T\\) and define the ideal zero-product probability by\n\n\\[\\zeta_k(T)=\\frac{\\bigl|\\{(I_1,\\ldots,I_k)\\in\\mathcal{I}(T)^k : I_1\\cdots I_k=(0)\\}\\bigr|}{|\\mathcal{I}(T)|^k}.\\]\n\nMust \\(\\zeta_k(R)=\\zeta_k(S)\\) hold for every integer \\(k\\ge 2\\)?",
+      "title": "Do isomorphic ideal lattices determine ideal zero-product probabilities?"
+    },
+    "zh": {
+      "contribution": "将原文关于理想格的问句的肯定答案登记为有限含幺交换环上的全称蕴含。两环使用相同的元组长度，并以准确的计数之比表示各自的概率。",
+      "credit": "Sukrit Chakraborty 和 Sourav Kanti Patra 引入理想零积概率，并在预印本中提出理想格子问。原作者给出的环同构不变性和有限链环公式构成该子问的背景。",
+      "motivation": "理想格记录理想之间的包含关系，理想零积概率则统计乘积为零理想的有序选择。本题问仅凭包含关系能否确定这个概率。",
+      "statement": "设 \\(R\\) 与 \\(S\\) 是有限含幺交换环，其按包含关系排序的理想格同构。对 \\(T=R\\) 或 \\(T=S\\)，记 \\(\\mathcal{I}(T)\\) 为 \\(T\\) 的全体理想，并定义理想零积概率\n\n\\[\\zeta_k(T)=\\frac{\\bigl|\\{(I_1,\\ldots,I_k)\\in\\mathcal{I}(T)^k : I_1\\cdots I_k=(0)\\}\\bigr|}{|\\mathcal{I}(T)|^k}.\\]\n\n对每个整数 \\(k\\ge 2\\)，是否必有 \\(\\zeta_k(R)=\\zeta_k(S)\\)？",
+      "title": "同构的理想格能否决定理想零积概率？"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-082643-C89F-IsomorphicIdealLatticesPreserveIdealZeroProductProbabilities",
+  "review_scope": {
+    "boundary_cases": "Zero ideals, unit ideals and repeated choices are included. The length zero and length one conventions fall outside the requested range. In a one-element ring the sole ideal is both zero and the unit ideal.",
+    "correspondence": {
+      "conclusion": "The registered affirmative claim equates the exact ideal zero-product probabilities of the two rings for every such length.",
+      "correspondence": "Ideals are ordered by inclusion. Functions on the finite index type record ordered tuples, the indexed ideal product tests for the bottom ideal, and the rational quotient compares the two counts.",
+      "definitions": "The introduction uses the containment lattice of all ideals. Definition Two dot One and the following page define the probability as the fraction of ordered tuples with zero ideal product.",
+      "hypotheses": "Both rings are finite and commutative with identity. An order isomorphism between their ideals is required, and the common tuple length is at least two.",
+      "reviewer": "site-review-T7Rl1tJVwuwBObAm-LwypQUlJEw4KMhUNiK8RhT4Odo",
+      "scope": "Problem Four separately requests explicit formulas for broader classes. This review concerns its independently posed ideal lattice question. Theorem Two dot Two covers invariance under a ring isomorphism.",
+      "source_statement": "The ideal lattice subquestion in Section Ten, Problem Four on page thirty-two asks whether isomorphic ideal lattices imply equal ideal zero-product probabilities."
+    },
+    "dependencies": "The Mathlib import supplies commutative rings, ideal order and multiplication, finite index types, cardinalities and rational arithmetic used in the target.",
+    "domains": "The two rings and their ideal lattices are finite, and each tuple entry is any ideal of its own ring. An integer of size at least two has a unique corresponding natural number.",
+    "nonvacuity": "The ideal set contains the zero ideal. Its positive cardinality gives a positive sampling denominator. The reflexive ideal order isomorphism supplies instances of the premise.",
+    "preparer": "site-publication-bfd52bf099ea2b3314a63ced1bf38e28256f0fa5",
+    "reviewer": "site-review-T7Rl1tJVwuwBObAm-LwypQUlJEw4KMhUNiK8RhT4Odo",
+    "source_sha256": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308",
+    "target_digest": "6f614816c9189cba14ccc49ac34c58047f4d0b7d20427d8a907fe0e91ea70560"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sukrit Chakraborty",
+      "Sourav Kanti Patra"
+    ],
+    "locator": "Section Ten, Problem Four, ideal lattice subquestion, page thirty-two",
+    "path": "README.md",
+    "prior_credit": "Sukrit Chakraborty and Sourav Kanti Patra posed this question. They introduced the probability in section two and proved its invariance under ring isomorphisms there.",
+    "revision": "bfd52bf099ea2b3314a63ced1bf38e28256f0fa5",
+    "sha256": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308"
+  },
+  "source_digest": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308",
+  "sources": {
+    "README.md": {
+      "sha256": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ (R S : Type) [CommRing R] [CommRing S] [Finite R] [Finite S],\n    Nonempty (OrderIso (Ideal R) (Ideal S)) →\n      ∀ (k : ℕ), 2 ≤ k →\n        (Nat.card {I : Fin k → Ideal R // Finset.prod Finset.univ I = ⊥} : ℚ) /\n            (Nat.card (Ideal R) : ℚ) ^ k =\n          (Nat.card {J : Fin k → Ideal S // Finset.prod Finset.univ J = ⊥} : ℚ) /\n            (Nat.card (Ideal S) : ℚ) ^ k\n",
+    "state": "preparing",
+    "target_digest": "6f614816c9189cba14ccc49ac34c58047f4d0b7d20427d8a907fe0e91ea70560"
+  },
+  "target_id": "proposition"
+}
