@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-082643-C89F-IsomorphicIdealLatticesPreserveIdealZeroProductProbabilities",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(R\\) and \\(S\\) be finite commutative rings with identity whose lattices of ideals under inclusion are isomorphic. For \\(T=R\\) or \\(T=S\\), let \\(\\mathcal{I}(T)\\) be the set of all ideals of \\(T\\) and define the ideal zero-product probability by\n\n\\[\\zeta_k(T)=\\frac{\\bigl|\\{(I_1,\\ldots,I_k)\\in\\mathcal{I}(T)^k : I_1\\cdots I_k=(0)\\}\\bigr|}{|\\mathcal{I}(T)|^k}.\\]\n\nMust \\(\\zeta_k(R)=\\zeta_k(S)\\) hold for every integer \\(k\\ge 2\\)?",
+          "title": "Do isomorphic ideal lattices determine ideal zero-product probabilities?",
+          "value": "The question asks whether the inclusion order on ideals determines the probability that a product of uniformly sampled ideals is zero."
+        },
+        "zh": {
+          "statement": "设 \\(R\\) 与 \\(S\\) 是有限含幺交换环，其按包含关系排序的理想格同构。对 \\(T=R\\) 或 \\(T=S\\)，记 \\(\\mathcal{I}(T)\\) 为 \\(T\\) 的全体理想，并定义理想零积概率\n\n\\[\\zeta_k(T)=\\frac{\\bigl|\\{(I_1,\\ldots,I_k)\\in\\mathcal{I}(T)^k : I_1\\cdots I_k=(0)\\}\\bigr|}{|\\mathcal{I}(T)|^k}.\\]\n\n对每个整数 \\(k\\ge 2\\)，是否必有 \\(\\zeta_k(R)=\\zeta_k(S)\\)？",
+          "title": "同构的理想格能否决定理想零积概率？",
+          "value": "本题考察理想之间的包含关系是否足以决定均匀抽取的理想乘积为零的概率。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Sukrit Chakraborty",
+          "Sourav Kanti Patra"
+        ],
+        "locator": "Section Ten, Problem Four, ideal lattice subquestion, page thirty-two",
+        "path": "README.md",
+        "prior_credit": "Sukrit Chakraborty and Sourav Kanti Patra posed this question. They introduced the probability in section two and proved its invariance under ring isomorphisms there.",
+        "revision": "bfd52bf099ea2b3314a63ced1bf38e28256f0fa5",
+        "sha256": "b4a4a04696ffe33f3dfa374fae25379976a208f378cc0c88350f3b4ff9d12308"
+      },
+      "state": "preparing",
+      "target_digest": "6f614816c9189cba14ccc49ac34c58047f4d0b7d20427d8a907fe0e91ea70560"
+    }
+  }
 }
