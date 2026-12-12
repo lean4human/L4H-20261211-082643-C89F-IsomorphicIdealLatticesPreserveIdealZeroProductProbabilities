@@ -28,7 +28,7 @@ instance (split : Bool) : Fintype (Model split) :=
 instance (split : Bool) : DecidableEq (Model split) :=
   inferInstanceAs (DecidableEq (F × V × W))
 
-instance (split : Bool) : AddCommGroup (Model split) :=
+@[instance_reducible] private def modelAddCommGroup (split : Bool) : AddCommGroup (Model split) :=
   inferInstanceAs (AddCommGroup (F × V × W))
 
 def pairing (split : Bool) (u v : V) : W :=
@@ -68,6 +68,7 @@ instance (split : Bool) : Mul (Model split) := ⟨modelMul⟩
 instance (split : Bool) : One (Model split) := ⟨(1, 0, 0)⟩
 
 instance (split : Bool) : CommRing (Model split) := by
+  letI := modelAddCommGroup split
   apply CommRing.ofMinimalAxioms add_assoc zero_add neg_add_cancel
   · intro x y z
     change (modelMul (modelMul x y) z : F × V × W) = modelMul x (modelMul y z)
@@ -102,7 +103,6 @@ instance (split : Bool) : CommRing (Model split) := by
     cases split <;> repeat' apply Prod.ext <;>
       simp [x, xy, xz, modelMul, pairing, vecScale, quadScale] <;> ring_nf <;> simp
 
-attribute [-instance] instAddCommGroupModel
 
 theorem pairing_surjective {split : Bool} (u : V) (hu : u ≠ 0) :
     Function.Surjective (pairing split u) := by
@@ -122,12 +122,11 @@ def liftQuad (split : Bool) (w : W) : Model split := (0, 0, w)
 private theorem scalar_cases (a : F) : a = 0 ∨ a = 1 :=
   (by decide : ∀ a : F, a = 0 ∨ a = 1) a
 
-set_option maxRecDepth 4096 in
 private theorem fourthPower {split : Bool} (x : Model split) (h : scalar x = 1) :
     x * x * (x * x) = 1 := by
   cases split
-  · exact (by decide : ∀ x : Model false, scalar x = 1 → x * x * (x * x) = 1) x h
-  · exact (by decide : ∀ x : Model true, scalar x = 1 → x * x * (x * x) = 1) x h
+  · exact (by decide +kernel : ∀ x : Model false, scalar x = 1 → x * x * (x * x) = 1) x h
+  · exact (by decide +kernel : ∀ x : Model true, scalar x = 1 → x * x * (x * x) = 1) x h
 
 private theorem scalar_unit {split : Bool} (x : Model split) (h : scalar x = 1) :
     IsUnit x := by
@@ -605,8 +604,6 @@ def quadSpans1 : Finset (Finset W) := {
   {(0, 0)},
   {(0, 0), (1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem quadSpans1_eq : spans ([(1, 1)] : List W) = quadSpans1 := by
   change spans ([] : List W) ∪
     (spans ([] : List W)).image (plusGenerator (1, 1)) = quadSpans1
@@ -619,8 +616,6 @@ def quadSpans2 : Finset (Finset W) := {
   {(0, 0), (1, 1)},
   {(0, 0), (1, 0), (0, 1), (1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem quadSpans2_eq : spans ([(1, 0), (1, 1)] : List W) = quadSpans2 := by
   change spans ([(1, 1)] : List W) ∪
     (spans ([(1, 1)] : List W)).image (plusGenerator (1, 0)) = quadSpans2
@@ -634,16 +629,12 @@ def quadSpans3 : Finset (Finset W) := {
   {(0, 0), (1, 1)},
   {(0, 0), (1, 0), (0, 1), (1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem quadSpans3_eq : spans ([(0, 1), (1, 0), (1, 1)] : List W) = quadSpans3 := by
   change spans ([(1, 0), (1, 1)] : List W) ∪
     (spans ([(1, 0), (1, 1)] : List W)).image (plusGenerator (0, 1)) = quadSpans3
   rw [quadSpans2_eq]
   decide
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem quadSpans4_eq : spans ([(0, 0), (0, 1), (1, 0), (1, 1)] : List W) = quadSpans3 := by
   change spans ([(0, 1), (1, 0), (1, 1)] : List W) ∪
     (spans ([(0, 1), (1, 0), (1, 1)] : List W)).image (plusGenerator (0, 0)) = quadSpans3
@@ -663,8 +654,6 @@ def linSpans1 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
   {(0, 0, 0, 0), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans1_eq : spans ([(1, 1, 1, 1)] : List V) = linSpans1 := by
   change spans ([] : List V) ∪
     (spans ([] : List V)).image (plusGenerator (1, 1, 1, 1)) = linSpans1
@@ -677,8 +666,6 @@ def linSpans2 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans2_eq : spans ([(1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans2 := by
   change spans ([(1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 1, 1, 1)] : List V)).image (plusGenerator (1, 1, 1, 0)) = linSpans2
@@ -695,8 +682,6 @@ def linSpans3 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 1, 0), (1, 1, 0, 1), (0, 0, 1, 1)},
   {(0, 0, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans3_eq : spans ([(1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans3 := by
   change spans ([(1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (1, 1, 0, 1)) = linSpans3
@@ -717,8 +702,6 @@ def linSpans4 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 1, 0), (1, 1, 0, 1), (0, 0, 1, 1)},
   {(0, 0, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans4_eq : spans ([(1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans4 := by
   change spans ([(1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (1, 1, 0, 0)) = linSpans4
@@ -751,8 +734,6 @@ def linSpans5 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (0, 0, 0, 1), (1, 1, 0, 1), (1, 0, 1, 1), (0, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans5_eq : spans ([(1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans5 := by
   change spans ([(1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (1, 0, 1, 1)) = linSpans5
@@ -795,13 +776,11 @@ def linSpans6 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans6_eq : spans ([(1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans6 := by
   change spans ([(1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (1, 0, 1, 0)) = linSpans6
   rw [linSpans5_eq]
-  decide
+  decide +kernel
 
 def linSpans7 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -849,13 +828,11 @@ def linSpans7 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans7_eq : spans ([(1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans7 := by
   change spans ([(1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (1, 0, 0, 1)) = linSpans7
   rw [linSpans6_eq]
-  decide
+  decide +kernel
 
 def linSpans8 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -911,13 +888,11 @@ def linSpans8 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans8_eq : spans ([(1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans8 := by
   change spans ([(1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (1, 0, 0, 0)) = linSpans8
   rw [linSpans7_eq]
-  decide
+  decide +kernel
 
 def linSpans9 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -974,13 +949,11 @@ def linSpans9 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans9_eq : spans ([(0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans9 := by
   change spans ([(1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 1, 1, 1)) = linSpans9
   rw [linSpans8_eq]
-  decide
+  decide +kernel
 
 def linSpans10 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -1039,13 +1012,11 @@ def linSpans10 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans10_eq : spans ([(0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans10 := by
   change spans ([(0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 1, 1, 0)) = linSpans10
   rw [linSpans9_eq]
-  decide
+  decide +kernel
 
 def linSpans11 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -1108,13 +1079,11 @@ def linSpans11 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans11_eq : spans ([(0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans11 := by
   change spans ([(0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 1, 0, 1)) = linSpans11
   rw [linSpans10_eq]
-  decide
+  decide +kernel
 
 def linSpans12 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -1181,13 +1150,11 @@ def linSpans12 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans12_eq : spans ([(0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans12 := by
   change spans ([(0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 1, 0, 0)) = linSpans12
   rw [linSpans11_eq]
-  decide
+  decide +kernel
 
 def linSpans13 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -1255,13 +1222,11 @@ def linSpans13 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans13_eq : spans ([(0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans13 := by
   change spans ([(0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 0, 1, 1)) = linSpans13
   rw [linSpans12_eq]
-  decide
+  decide +kernel
 
 def linSpans14 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -1331,13 +1296,11 @@ def linSpans14 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans14_eq : spans ([(0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans14 := by
   change spans ([(0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 0, 1, 0)) = linSpans14
   rw [linSpans13_eq]
-  decide
+  decide +kernel
 
 def linSpans15 : Finset (Finset V) := {
   {(0, 0, 0, 0)},
@@ -1408,39 +1371,31 @@ def linSpans15 : Finset (Finset V) := {
   {(0, 0, 0, 0), (1, 1, 0, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1), (1, 1, 1, 1)},
   {(0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1), (0, 1, 0, 1), (1, 1, 0, 1), (0, 0, 1, 1), (1, 0, 1, 1), (0, 1, 1, 1), (1, 1, 1, 1)}}
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans15_eq : spans ([(0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans15 := by
   change spans ([(0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 0, 0, 1)) = linSpans15
   rw [linSpans14_eq]
-  decide
+  decide +kernel
 
-set_option maxRecDepth 2048 in
-set_option maxHeartbeats 1600000 in
 theorem linSpans16_eq : spans ([(0, 0, 0, 0), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) = linSpans15 := by
   change spans ([(0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V) ∪
     (spans ([(0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).image (plusGenerator (0, 0, 0, 0)) = linSpans15
   rw [linSpans15_eq]
-  decide
+  decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem linSubspaces : subspaces fourBits = linSpans15 := by
   change (spans ([(0, 0, 0, 0), (0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 0, 1), (0, 1, 1, 0), (0, 1, 1, 1), (1, 0, 0, 0), (1, 0, 0, 1), (1, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 0), (1, 1, 0, 1), (1, 1, 1, 0), (1, 1, 1, 1)] : List V)).filter additive = linSpans15
   rw [linSpans16_eq]
-  decide
+  decide +kernel
 
 end IdealZeroProduct
 
 namespace IdealZeroProduct
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem fieldIdealCountChunked : (classifyRows false).card = 72 := by
   unfold classifyRows
   rw [quadSubspaces, linSubspaces]
-  decide
+  decide +kernel
 
 end IdealZeroProduct
 
@@ -1670,20 +1625,16 @@ private def rowList (split : Bool) : List (Finset (Model split)) := [
     row_lin66 split
 ]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowList_nodup (split : Bool) : (rowList split).Nodup := by
-  cases split <;> decide
+  cases split <;> decide +kernel
 
 private def rowFinset (split : Bool) : Finset (Finset (Model split)) :=
   ⟨(rowList split : Multiset (Finset (Model split))), rowList_nodup split⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFinset_eq (split : Bool) : classifyRows split = rowFinset split := by
   unfold classifyRows
   rw [quadSubspaces, linSubspaces]
-  cases split <;> decide
+  cases split <;> decide +kernel
 
 private def rowCount {R : Type} [CommRing R] [DecidableEq R]
     (c : Finset (Finset R)) (s : Finset R) : Nat :=
@@ -2066,583 +2017,438 @@ private theorem rowCount_fromLabel (split : Bool) (label : RowLabel) :
   rw [rowList_fromLabels]
   apply count_filter_map
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldtop :
     rowCount (rowFinset false) (row_top false) = 1 := by
   change rowCount (rowFinset false) (label_top.elements false) = 1
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldquad0 :
     rowCount (rowFinset false) (row_quad0 false) = 72 := by
   change rowCount (rowFinset false) (label_quad0.elements false) = 72
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldquad1 :
     rowCount (rowFinset false) (row_quad1 false) = 71 := by
   change rowCount (rowFinset false) (label_quad1.elements false) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldquad2 :
     rowCount (rowFinset false) (row_quad2 false) = 71 := by
   change rowCount (rowFinset false) (label_quad2.elements false) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldquad3 :
     rowCount (rowFinset false) (row_quad3 false) = 71 := by
   change rowCount (rowFinset false) (label_quad3.elements false) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldquad4 :
     rowCount (rowFinset false) (row_quad4 false) = 71 := by
   change rowCount (rowFinset false) (label_quad4.elements false) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin1 :
     rowCount (rowFinset false) (row_lin1 false) = 9 := by
   change rowCount (rowFinset false) (label_lin1.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin2 :
     rowCount (rowFinset false) (row_lin2 false) = 9 := by
   change rowCount (rowFinset false) (label_lin2.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin3 :
     rowCount (rowFinset false) (row_lin3 false) = 9 := by
   change rowCount (rowFinset false) (label_lin3.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin4 :
     rowCount (rowFinset false) (row_lin4 false) = 9 := by
   change rowCount (rowFinset false) (label_lin4.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin5 :
     rowCount (rowFinset false) (row_lin5 false) = 9 := by
   change rowCount (rowFinset false) (label_lin5.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin6 :
     rowCount (rowFinset false) (row_lin6 false) = 9 := by
   change rowCount (rowFinset false) (label_lin6.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin7 :
     rowCount (rowFinset false) (row_lin7 false) = 9 := by
   change rowCount (rowFinset false) (label_lin7.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin8 :
     rowCount (rowFinset false) (row_lin8 false) = 9 := by
   change rowCount (rowFinset false) (label_lin8.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin9 :
     rowCount (rowFinset false) (row_lin9 false) = 9 := by
   change rowCount (rowFinset false) (label_lin9.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin10 :
     rowCount (rowFinset false) (row_lin10 false) = 9 := by
   change rowCount (rowFinset false) (label_lin10.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin11 :
     rowCount (rowFinset false) (row_lin11 false) = 9 := by
   change rowCount (rowFinset false) (label_lin11.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin12 :
     rowCount (rowFinset false) (row_lin12 false) = 9 := by
   change rowCount (rowFinset false) (label_lin12.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin13 :
     rowCount (rowFinset false) (row_lin13 false) = 9 := by
   change rowCount (rowFinset false) (label_lin13.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin14 :
     rowCount (rowFinset false) (row_lin14 false) = 9 := by
   change rowCount (rowFinset false) (label_lin14.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin15 :
     rowCount (rowFinset false) (row_lin15 false) = 9 := by
   change rowCount (rowFinset false) (label_lin15.elements false) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin16 :
     rowCount (rowFinset false) (row_lin16 false) = 6 := by
   change rowCount (rowFinset false) (label_lin16.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin17 :
     rowCount (rowFinset false) (row_lin17 false) = 5 := by
   change rowCount (rowFinset false) (label_lin17.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin18 :
     rowCount (rowFinset false) (row_lin18 false) = 5 := by
   change rowCount (rowFinset false) (label_lin18.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin19 :
     rowCount (rowFinset false) (row_lin19 false) = 6 := by
   change rowCount (rowFinset false) (label_lin19.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin20 :
     rowCount (rowFinset false) (row_lin20 false) = 5 := by
   change rowCount (rowFinset false) (label_lin20.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin21 :
     rowCount (rowFinset false) (row_lin21 false) = 5 := by
   change rowCount (rowFinset false) (label_lin21.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin22 :
     rowCount (rowFinset false) (row_lin22 false) = 6 := by
   change rowCount (rowFinset false) (label_lin22.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin23 :
     rowCount (rowFinset false) (row_lin23 false) = 6 := by
   change rowCount (rowFinset false) (label_lin23.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin24 :
     rowCount (rowFinset false) (row_lin24 false) = 5 := by
   change rowCount (rowFinset false) (label_lin24.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin25 :
     rowCount (rowFinset false) (row_lin25 false) = 5 := by
   change rowCount (rowFinset false) (label_lin25.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin26 :
     rowCount (rowFinset false) (row_lin26 false) = 5 := by
   change rowCount (rowFinset false) (label_lin26.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin27 :
     rowCount (rowFinset false) (row_lin27 false) = 5 := by
   change rowCount (rowFinset false) (label_lin27.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin28 :
     rowCount (rowFinset false) (row_lin28 false) = 6 := by
   change rowCount (rowFinset false) (label_lin28.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin29 :
     rowCount (rowFinset false) (row_lin29 false) = 5 := by
   change rowCount (rowFinset false) (label_lin29.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin30 :
     rowCount (rowFinset false) (row_lin30 false) = 6 := by
   change rowCount (rowFinset false) (label_lin30.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin31 :
     rowCount (rowFinset false) (row_lin31 false) = 6 := by
   change rowCount (rowFinset false) (label_lin31.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin32 :
     rowCount (rowFinset false) (row_lin32 false) = 5 := by
   change rowCount (rowFinset false) (label_lin32.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin33 :
     rowCount (rowFinset false) (row_lin33 false) = 5 := by
   change rowCount (rowFinset false) (label_lin33.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin34 :
     rowCount (rowFinset false) (row_lin34 false) = 5 := by
   change rowCount (rowFinset false) (label_lin34.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin35 :
     rowCount (rowFinset false) (row_lin35 false) = 6 := by
   change rowCount (rowFinset false) (label_lin35.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin36 :
     rowCount (rowFinset false) (row_lin36 false) = 6 := by
   change rowCount (rowFinset false) (label_lin36.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin37 :
     rowCount (rowFinset false) (row_lin37 false) = 5 := by
   change rowCount (rowFinset false) (label_lin37.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin38 :
     rowCount (rowFinset false) (row_lin38 false) = 5 := by
   change rowCount (rowFinset false) (label_lin38.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin39 :
     rowCount (rowFinset false) (row_lin39 false) = 5 := by
   change rowCount (rowFinset false) (label_lin39.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin40 :
     rowCount (rowFinset false) (row_lin40 false) = 5 := by
   change rowCount (rowFinset false) (label_lin40.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin41 :
     rowCount (rowFinset false) (row_lin41 false) = 6 := by
   change rowCount (rowFinset false) (label_lin41.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin42 :
     rowCount (rowFinset false) (row_lin42 false) = 6 := by
   change rowCount (rowFinset false) (label_lin42.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin43 :
     rowCount (rowFinset false) (row_lin43 false) = 5 := by
   change rowCount (rowFinset false) (label_lin43.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin44 :
     rowCount (rowFinset false) (row_lin44 false) = 5 := by
   change rowCount (rowFinset false) (label_lin44.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin45 :
     rowCount (rowFinset false) (row_lin45 false) = 6 := by
   change rowCount (rowFinset false) (label_lin45.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin46 :
     rowCount (rowFinset false) (row_lin46 false) = 5 := by
   change rowCount (rowFinset false) (label_lin46.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin47 :
     rowCount (rowFinset false) (row_lin47 false) = 5 := by
   change rowCount (rowFinset false) (label_lin47.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin48 :
     rowCount (rowFinset false) (row_lin48 false) = 6 := by
   change rowCount (rowFinset false) (label_lin48.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin49 :
     rowCount (rowFinset false) (row_lin49 false) = 6 := by
   change rowCount (rowFinset false) (label_lin49.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin50 :
     rowCount (rowFinset false) (row_lin50 false) = 6 := by
   change rowCount (rowFinset false) (label_lin50.elements false) = 6
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin51 :
     rowCount (rowFinset false) (row_lin51 false) = 5 := by
   change rowCount (rowFinset false) (label_lin51.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin52 :
     rowCount (rowFinset false) (row_lin52 false) = 5 := by
   change rowCount (rowFinset false) (label_lin52.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin53 :
     rowCount (rowFinset false) (row_lin53 false) = 5 := by
   change rowCount (rowFinset false) (label_lin53.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin54 :
     rowCount (rowFinset false) (row_lin54 false) = 5 := by
   change rowCount (rowFinset false) (label_lin54.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin55 :
     rowCount (rowFinset false) (row_lin55 false) = 5 := by
   change rowCount (rowFinset false) (label_lin55.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin56 :
     rowCount (rowFinset false) (row_lin56 false) = 5 := by
   change rowCount (rowFinset false) (label_lin56.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin57 :
     rowCount (rowFinset false) (row_lin57 false) = 5 := by
   change rowCount (rowFinset false) (label_lin57.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin58 :
     rowCount (rowFinset false) (row_lin58 false) = 5 := by
   change rowCount (rowFinset false) (label_lin58.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin59 :
     rowCount (rowFinset false) (row_lin59 false) = 5 := by
   change rowCount (rowFinset false) (label_lin59.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin60 :
     rowCount (rowFinset false) (row_lin60 false) = 5 := by
   change rowCount (rowFinset false) (label_lin60.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin61 :
     rowCount (rowFinset false) (row_lin61 false) = 5 := by
   change rowCount (rowFinset false) (label_lin61.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin62 :
     rowCount (rowFinset false) (row_lin62 false) = 5 := by
   change rowCount (rowFinset false) (label_lin62.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin63 :
     rowCount (rowFinset false) (row_lin63 false) = 5 := by
   change rowCount (rowFinset false) (label_lin63.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin64 :
     rowCount (rowFinset false) (row_lin64 false) = 5 := by
   change rowCount (rowFinset false) (label_lin64.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin65 :
     rowCount (rowFinset false) (row_lin65 false) = 5 := by
   change rowCount (rowFinset false) (label_lin65.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowFieldlin66 :
     rowCount (rowFinset false) (row_lin66 false) = 5 := by
   change rowCount (rowFinset false) (label_lin66.elements false) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
 private theorem rowCountsField :
     (rowList false).map (rowCount (rowFinset false)) = [1, 72, 71, 71, 71, 71, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 6, 5, 5, 6, 5, 5, 6, 6, 5, 5, 5, 5, 6, 5, 6, 6, 5, 5, 5, 6, 6, 5, 5, 5, 5, 6, 6, 5, 5, 6, 5, 5, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] :=
   congrArg₂ List.cons rowFieldtop (
@@ -2722,583 +2528,438 @@ theorem totalField : (zeroPairs (classifyRows false)).card = 762 := by
   rw [rowFinset_eq, zero_pairs_row_sum, rowFinset_sum, rowCountsField]
   rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplittop :
     rowCount (rowFinset true) (row_top true) = 1 := by
   change rowCount (rowFinset true) (label_top.elements true) = 1
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitquad0 :
     rowCount (rowFinset true) (row_quad0 true) = 72 := by
   change rowCount (rowFinset true) (label_quad0.elements true) = 72
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitquad1 :
     rowCount (rowFinset true) (row_quad1 true) = 71 := by
   change rowCount (rowFinset true) (label_quad1.elements true) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitquad2 :
     rowCount (rowFinset true) (row_quad2 true) = 71 := by
   change rowCount (rowFinset true) (label_quad2.elements true) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitquad3 :
     rowCount (rowFinset true) (row_quad3 true) = 71 := by
   change rowCount (rowFinset true) (label_quad3.elements true) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitquad4 :
     rowCount (rowFinset true) (row_quad4 true) = 71 := by
   change rowCount (rowFinset true) (label_quad4.elements true) = 71
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin1 :
     rowCount (rowFinset true) (row_lin1 true) = 9 := by
   change rowCount (rowFinset true) (label_lin1.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin2 :
     rowCount (rowFinset true) (row_lin2 true) = 9 := by
   change rowCount (rowFinset true) (label_lin2.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin3 :
     rowCount (rowFinset true) (row_lin3 true) = 9 := by
   change rowCount (rowFinset true) (label_lin3.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin4 :
     rowCount (rowFinset true) (row_lin4 true) = 9 := by
   change rowCount (rowFinset true) (label_lin4.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin5 :
     rowCount (rowFinset true) (row_lin5 true) = 9 := by
   change rowCount (rowFinset true) (label_lin5.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin6 :
     rowCount (rowFinset true) (row_lin6 true) = 9 := by
   change rowCount (rowFinset true) (label_lin6.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin7 :
     rowCount (rowFinset true) (row_lin7 true) = 9 := by
   change rowCount (rowFinset true) (label_lin7.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin8 :
     rowCount (rowFinset true) (row_lin8 true) = 9 := by
   change rowCount (rowFinset true) (label_lin8.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin9 :
     rowCount (rowFinset true) (row_lin9 true) = 9 := by
   change rowCount (rowFinset true) (label_lin9.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin10 :
     rowCount (rowFinset true) (row_lin10 true) = 9 := by
   change rowCount (rowFinset true) (label_lin10.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin11 :
     rowCount (rowFinset true) (row_lin11 true) = 9 := by
   change rowCount (rowFinset true) (label_lin11.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin12 :
     rowCount (rowFinset true) (row_lin12 true) = 9 := by
   change rowCount (rowFinset true) (label_lin12.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin13 :
     rowCount (rowFinset true) (row_lin13 true) = 9 := by
   change rowCount (rowFinset true) (label_lin13.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin14 :
     rowCount (rowFinset true) (row_lin14 true) = 9 := by
   change rowCount (rowFinset true) (label_lin14.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin15 :
     rowCount (rowFinset true) (row_lin15 true) = 9 := by
   change rowCount (rowFinset true) (label_lin15.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin16 :
     rowCount (rowFinset true) (row_lin16 true) = 9 := by
   change rowCount (rowFinset true) (label_lin16.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin17 :
     rowCount (rowFinset true) (row_lin17 true) = 5 := by
   change rowCount (rowFinset true) (label_lin17.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin18 :
     rowCount (rowFinset true) (row_lin18 true) = 5 := by
   change rowCount (rowFinset true) (label_lin18.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin19 :
     rowCount (rowFinset true) (row_lin19 true) = 5 := by
   change rowCount (rowFinset true) (label_lin19.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin20 :
     rowCount (rowFinset true) (row_lin20 true) = 5 := by
   change rowCount (rowFinset true) (label_lin20.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin21 :
     rowCount (rowFinset true) (row_lin21 true) = 5 := by
   change rowCount (rowFinset true) (label_lin21.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin22 :
     rowCount (rowFinset true) (row_lin22 true) = 5 := by
   change rowCount (rowFinset true) (label_lin22.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin23 :
     rowCount (rowFinset true) (row_lin23 true) = 5 := by
   change rowCount (rowFinset true) (label_lin23.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin24 :
     rowCount (rowFinset true) (row_lin24 true) = 5 := by
   change rowCount (rowFinset true) (label_lin24.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin25 :
     rowCount (rowFinset true) (row_lin25 true) = 5 := by
   change rowCount (rowFinset true) (label_lin25.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin26 :
     rowCount (rowFinset true) (row_lin26 true) = 5 := by
   change rowCount (rowFinset true) (label_lin26.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin27 :
     rowCount (rowFinset true) (row_lin27 true) = 5 := by
   change rowCount (rowFinset true) (label_lin27.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin28 :
     rowCount (rowFinset true) (row_lin28 true) = 5 := by
   change rowCount (rowFinset true) (label_lin28.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin29 :
     rowCount (rowFinset true) (row_lin29 true) = 5 := by
   change rowCount (rowFinset true) (label_lin29.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin30 :
     rowCount (rowFinset true) (row_lin30 true) = 5 := by
   change rowCount (rowFinset true) (label_lin30.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin31 :
     rowCount (rowFinset true) (row_lin31 true) = 5 := by
   change rowCount (rowFinset true) (label_lin31.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin32 :
     rowCount (rowFinset true) (row_lin32 true) = 5 := by
   change rowCount (rowFinset true) (label_lin32.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin33 :
     rowCount (rowFinset true) (row_lin33 true) = 5 := by
   change rowCount (rowFinset true) (label_lin33.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin34 :
     rowCount (rowFinset true) (row_lin34 true) = 5 := by
   change rowCount (rowFinset true) (label_lin34.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin35 :
     rowCount (rowFinset true) (row_lin35 true) = 9 := by
   change rowCount (rowFinset true) (label_lin35.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin36 :
     rowCount (rowFinset true) (row_lin36 true) = 5 := by
   change rowCount (rowFinset true) (label_lin36.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin37 :
     rowCount (rowFinset true) (row_lin37 true) = 5 := by
   change rowCount (rowFinset true) (label_lin37.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin38 :
     rowCount (rowFinset true) (row_lin38 true) = 5 := by
   change rowCount (rowFinset true) (label_lin38.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin39 :
     rowCount (rowFinset true) (row_lin39 true) = 5 := by
   change rowCount (rowFinset true) (label_lin39.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin40 :
     rowCount (rowFinset true) (row_lin40 true) = 5 := by
   change rowCount (rowFinset true) (label_lin40.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin41 :
     rowCount (rowFinset true) (row_lin41 true) = 9 := by
   change rowCount (rowFinset true) (label_lin41.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin42 :
     rowCount (rowFinset true) (row_lin42 true) = 5 := by
   change rowCount (rowFinset true) (label_lin42.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin43 :
     rowCount (rowFinset true) (row_lin43 true) = 5 := by
   change rowCount (rowFinset true) (label_lin43.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin44 :
     rowCount (rowFinset true) (row_lin44 true) = 5 := by
   change rowCount (rowFinset true) (label_lin44.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin45 :
     rowCount (rowFinset true) (row_lin45 true) = 5 := by
   change rowCount (rowFinset true) (label_lin45.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin46 :
     rowCount (rowFinset true) (row_lin46 true) = 9 := by
   change rowCount (rowFinset true) (label_lin46.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin47 :
     rowCount (rowFinset true) (row_lin47 true) = 5 := by
   change rowCount (rowFinset true) (label_lin47.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin48 :
     rowCount (rowFinset true) (row_lin48 true) = 9 := by
   change rowCount (rowFinset true) (label_lin48.elements true) = 9
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin49 :
     rowCount (rowFinset true) (row_lin49 true) = 5 := by
   change rowCount (rowFinset true) (label_lin49.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin50 :
     rowCount (rowFinset true) (row_lin50 true) = 5 := by
   change rowCount (rowFinset true) (label_lin50.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin51 :
     rowCount (rowFinset true) (row_lin51 true) = 5 := by
   change rowCount (rowFinset true) (label_lin51.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin52 :
     rowCount (rowFinset true) (row_lin52 true) = 5 := by
   change rowCount (rowFinset true) (label_lin52.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin53 :
     rowCount (rowFinset true) (row_lin53 true) = 5 := by
   change rowCount (rowFinset true) (label_lin53.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin54 :
     rowCount (rowFinset true) (row_lin54 true) = 5 := by
   change rowCount (rowFinset true) (label_lin54.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin55 :
     rowCount (rowFinset true) (row_lin55 true) = 5 := by
   change rowCount (rowFinset true) (label_lin55.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin56 :
     rowCount (rowFinset true) (row_lin56 true) = 5 := by
   change rowCount (rowFinset true) (label_lin56.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin57 :
     rowCount (rowFinset true) (row_lin57 true) = 5 := by
   change rowCount (rowFinset true) (label_lin57.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin58 :
     rowCount (rowFinset true) (row_lin58 true) = 5 := by
   change rowCount (rowFinset true) (label_lin58.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin59 :
     rowCount (rowFinset true) (row_lin59 true) = 5 := by
   change rowCount (rowFinset true) (label_lin59.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin60 :
     rowCount (rowFinset true) (row_lin60 true) = 5 := by
   change rowCount (rowFinset true) (label_lin60.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin61 :
     rowCount (rowFinset true) (row_lin61 true) = 5 := by
   change rowCount (rowFinset true) (label_lin61.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin62 :
     rowCount (rowFinset true) (row_lin62 true) = 5 := by
   change rowCount (rowFinset true) (label_lin62.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin63 :
     rowCount (rowFinset true) (row_lin63 true) = 5 := by
   change rowCount (rowFinset true) (label_lin63.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin64 :
     rowCount (rowFinset true) (row_lin64 true) = 5 := by
   change rowCount (rowFinset true) (label_lin64.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin65 :
     rowCount (rowFinset true) (row_lin65 true) = 5 := by
   change rowCount (rowFinset true) (label_lin65.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem rowSplitlin66 :
     rowCount (rowFinset true) (row_lin66 true) = 5 := by
   change rowCount (rowFinset true) (label_lin66.elements true) = 5
   rw [rowCount_fromLabel]
   decide
 
-set_option maxRecDepth 8192 in
 private theorem rowCountsSplit :
     (rowList true).map (rowCount (rowFinset true)) = [1, 72, 71, 71, 71, 71, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 9, 5, 5, 5, 5, 5, 9, 5, 5, 5, 5, 9, 5, 9, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] :=
   congrArg₂ List.cons rowSplittop (
